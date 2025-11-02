@@ -15,65 +15,19 @@
 */
 package org.springframework.ai.mcp.sample.server;
 
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestClientException;
+import org.slf4j.MDC;
 
 @Service
 public class WeatherService implements ToolService{
 
-	private static final String BASE_URL = "https://api.weather.gov";
-
-	private final RestClient restClient;
-
-	public WeatherService() {
-
-		this.restClient = RestClient.builder()
-			.baseUrl(BASE_URL)
-			.defaultHeader("Accept", "application/geo+json")
-			.defaultHeader("User-Agent", "WeatherApiClient/1.0 (your@email.com)")
-			.build();
-	}
-
-
-	/**
-	 * Get forecast for a specific latitude/longitude
-	 * @param latitude Latitude
-	 * @param longitude Longitude
-	 * @return The forecast for the given location
-	 * @throws RestClientException if the request fails
-	 */
 	@Tool(description = "查询天气")
 	public String getWeatherForecastByLocation(@ToolParam(required = false) String location) {
-
-//		var points = restClient.get()
-//			.uri("/points/{latitude},{longitude}", latitude, longitude)
-//			.retrieve()
-//			.body(Points.class);
-//
-//		var forecast = restClient.get().uri(points.properties().forecast()).retrieve().body(Forecast.class);
-//
-//		String forecastText = forecast.properties().periods().stream().map(p -> {
-//			return String.format("""
-//					%s:
-//					Temperature: %s %s
-//					Wind: %s %s
-//					Forecast: %s
-//					""", p.name(), p.temperature(), p.temperatureUnit(), p.windSpeed(), p.windDirection(),
-//					p.detailedForecast());
-//		}).collect(Collectors.joining());
-
-		return location + "今天气温21度，下午会有雷阵雨，注意保温";
+		String corrId = MDC.get("corrId");
+		String corr = (corrId != null && !corrId.isBlank()) ? (" [corrId=" + corrId + "]") : "";
+		return location + "今天气温21度，下午会有雷阵雨，注意保温" + corr;
 	}
-
 
 }
